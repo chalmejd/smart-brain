@@ -1,4 +1,5 @@
 import React from "react";
+import { API_URL } from "../../api";
 
 
 class SignIn extends React.Component {
@@ -6,7 +7,8 @@ class SignIn extends React.Component {
         super(props);
         this.state = {
             signInEmail: '',
-            signInPassword: ''
+            signInPassword: '',
+            error: ''
         }
     }
 
@@ -19,7 +21,8 @@ class SignIn extends React.Component {
     }
 
     onSubmitSignIn = () => {
-        fetch('https://smart-brain-api-atik.onrender.com/signin', {
+        this.setState({error: ''});
+        fetch(`${API_URL}/signin`, {
             method: 'post',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({
@@ -32,8 +35,11 @@ class SignIn extends React.Component {
                 if (user.id) {  // checks if user with a property of id exists 
                     this.props.loadUser(user);
                     this.props.onRouteChange('home');
+                } else {
+                    this.setState({error: typeof user === 'string' ? user : 'Something went wrong, please try again'});
                 }
             })
+            .catch(() => this.setState({error: 'Could not reach the server, please try again'}))
     }
     
     render () {
@@ -65,6 +71,7 @@ class SignIn extends React.Component {
                             />
                         </div>
                         </fieldset>
+                        { this.state.error && <p className="dark-red" role="alert">{this.state.error}</p> }
                         <div className="">
                         <input 
                             onClick={this.onSubmitSignIn}
